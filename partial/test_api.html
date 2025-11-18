@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        .result {
+            margin-top: 15px;
+            padding: 10px;
+            background: #ecf0f1;
+            border-radius: 4px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .success { background: #d5f4e6; color: #27ae60; }
+        .error { background: #fadbd8; color: #e74c3c; }
+    </style>
+</head>
+<body>
+    <h1>POS API Test Page</h1>
+    
+    <div class="test-section">
+        <h2>Test 1: Get Products</h2>
+        <button onclick="testGetProducts()">Test Get Products</button>
+        <div id="result1" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 2: Add Product</h2>
+        <button onclick="testAddProduct()">Test Add Product</button>
+        <div id="result2" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 3: API Endpoint Check</h2>
+        <button onclick="checkAPI()">Check API Availability</button>
+        <div id="result3" class="result"></div>
+    </div>
+
+    <script>
+        async function testGetProducts() {
+            const result = document.getElementById('result1');
+            result.textContent = 'Testing...';
+            result.className = 'result';
+
+            try {
+                const response = await fetch('api.php?action=get_products');
+                const text = await response.text();
+                
+                result.textContent = 'Status: ' + response.status + '\n';
+                result.textContent += 'Response:\n' + text;
+                
+                try {
+                    const data = JSON.parse(text);
+                    if (data.success) {
+                        result.className = 'result success';
+                        result.textContent += '\n\n✅ Found ' + data.data.length + ' products';
+                    } else {
+                        result.className = 'result error';
+                    }
+                } catch (e) {
+                    result.className = 'result error';
+                    result.textContent += '\n\n❌ Invalid JSON response';
+                }
+            } catch (error) {
+                result.className = 'result error';
+                result.textContent = '❌ Error: ' + error.message;
+            }
+        }
+
+        async function testAddProduct() {
+            const result = document.getElementById('result2');
+            result.textContent = 'Testing...';
+            result.className = 'result';
+
+            const testProduct = {
+                name: 'API Test Product',
+                barcode: 'TEST-' + Date.now(),
+                category: 'Test',
+                price: 9.99,
+                stock: 5
+            };
+
+            try {
+                const response = await fetch('api.php?action=add_product', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(testProduct)
+                });
+
+                const text = await response.text();
+                
+                result.textContent = 'Status: ' + response.status + '\n';
+                result.textContent += 'Sent data:\n' + JSON.stringify(testProduct, null, 2) + '\n\n';
+                result.textContent += 'Response:\n' + text;
+                
+                try {
+                    const data = JSON.parse(text);
+                    if (data.success) {
+                        result.className = 'result success';
+                        result.textContent += '\n\n✅ Product added successfully! ID: ' + data.data.id;
+                    } else {
+                        result.className = 'result error';
+                        result.textContent += '\n\n❌ Failed: ' + data.message;
+                    }
+                } catch (e) {
+                    result.className = 'result error';
+                    result.textContent += '\n\n❌ Invalid JSON response';
+                }
+            } catch (error) {
+                result.className = 'result error';
+                result.textContent = '❌ Error: ' + error.message;
+            }
+        }
+
+        async function checkAPI() {
+            const result = document.getElementById('result3');
+            result.textContent = 'Checking...';
+            result.className = 'result';
+
+            try {
+                const response = await fetch('api.php');
+                const text = await response.text();
+                
+                result.textContent = 'Status: ' + response.status + '\n';
+                result.textContent += 'Content-Type: ' + response.headers.get('Content-Type') + '\n';
+                result.textContent += 'Response:\n' + text;
+                
+                if (response.status === 200) {
+                    result.className = 'result success';
+                    result.textContent += '\n\n✅ API is accessible';
+                } else {
+                    result.className = 'result error';
+                }
+            } catch (error) {
+                result.className = 'result error';
+                result.textContent = '❌ Cannot reach API\n';
+                result.textContent += 'Error: ' + error.message + '\n\n';
+                result.textContent += 'Possible issues:\n';
+                result.textContent += '1. Apache is not running in XAMPP\n';
+                result.textContent += '2. File path is incorrect\n';
+                result.textContent += '3. PHP is not configured';
+            }
+        }
+    </script>
+</body>
+</html>
